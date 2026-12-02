@@ -3,10 +3,15 @@
  *
  * Everything Schoolwijs-specific lives in this folder; the game only loads this file (last script in index.html).
  * Opened on its own (file://, any web server) it does nothing. Inside the Schoolwijs player, it:
- * - loads the Schoolwijs SDK and the self-hosted fonts (the sandbox blocks Google Fonts).
+ * - loads the Schoolwijs SDK and the self-hosted fonts (the sandbox blocks Google Fonts);
+ * - reports finished missions as milestones, plus progress.
+ * It talks to the game only through its own UI: the mission list.
  */
 (function () {
   'use strict';
+
+  // Mission order as in js/game.js (MISSION_IDS); the ids are the "milestones" in schoolwijs.json.
+  var MISSIONS = ['first_brew', 'super_keeper', 'arctic_cool', 'compare_curves'];
 
   // The player opens apps with a #sw=… nonce; without it we are not inside Schoolwijs.
   if (!/[#&]sw=/.test(location.hash)) return;
@@ -32,6 +37,47 @@
   document.head.appendChild(sdk);
 
   function start(sw) {
+    watchMissions(sw);
     sw.ready();
+  }
+
+  function finishedMissions() {
+    var items = document.querySelectorAll('#missionList .mission-item');
+    var done = [];
+    for (var i = 0; i < items.length && i < MISSIONS.length; i++) {
+      if (items[i].classList.contains('completed')) done.push(MISSIONS[i]);
+    }
+    return done;
+  }
+
+  /** The game re-renders the mission list whenever a mission is finished. */
+  function watchMissions(sw) {
+    var reported = {};
+    var completed = false;
+    var queue = Promise.resolve();
+    function sync() {
+      var done = finishedMissions();
+      sw.progress(done.length, MISSIONS.length);
+      done.forEach(function (id) {
+        if (reported[id]) return;
+        reported[id] = true;
+        queue = queue
+          .then(function () {
+            return sw.evidence.milestone(id);
+          })
+          .catch(warn);
+      });
+      if (!completed && done.length === MISSIONS.length) {
+        completed = true;
+        queue = queue
+          .then(function () {
+            return sw.evidence.complete();
+          })
+          .catch(warn);
+      }
+    }
+    var list = document.getElementById('missionList');
+    if (list) new MutationObserver(sync).observe(list, { childList: true, subtree: true });
+    sync();
   }
 })();
