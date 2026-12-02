@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Newton's Tea Lab — Law of Cooling Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ========== TOP BAR ========== -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+            <path d="M16 7C16 4.5 18.2 3 20.5 3" stroke="#4A3528" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M16 7C14 5.5 11.5 5 10.5 6.5C12.5 8 14.5 8.2 16 7Z" fill="#4CD3A9" stroke="#4A3528" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M16 9.5C11.2 9.5 7 13 7 18.6C7 24.4 11 28.5 14.2 28.5C15.1 28.5 15.6 28 16 28C16.4 28 16.9 28.5 17.8 28.5C21 28.5 25 24.4 25 18.6C25 13 20.8 9.5 16 9.5Z" fill="#FF6B6B" stroke="#4A3528" stroke-width="2.6"/>
+            <ellipse cx="12.2" cy="15.2" rx="2.1" ry="3.2" transform="rotate(-22 12.2 15.2)" fill="#FFA8A8"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title" id="brandTitle">Newton’s Tea Lab</h1>
+        </div>
+      </div>
+
+      <nav class="step-pills" aria-label="Experiment steps">
+        <div class="step-pill active" id="stepBoil">
+          <span class="step-num">1</span>
+          <span id="stepBoilLabel">Boil</span>
+        </div>
+        <div class="step-pill" id="stepPour">
+          <span class="step-num">2</span>
+          <span id="stepPourLabel">Pour</span>
+        </div>
+        <div class="step-pill" id="stepCool">
+          <span class="step-num">3</span>
+          <span id="stepCoolLabel">Cool</span>
+        </div>
+      </nav>
+
+      <div class="top-actions">
+        <div class="lang-toggle" id="langToggle" role="group" aria-label="Language">
+          <button class="lang-btn active" data-lang="en" title="English">EN</button>
+          <button class="lang-btn" data-lang="nl" title="Nederlands (Vlaams)">NL</button>
+        </div>
+        <button class="pazu-btn btn-yellow" id="missionsBtn" title="Discovery Missions">
+          <span>★</span>
+          <span id="missionsCount">0/4</span>
+        </button>
+        <button class="pazu-btn btn-cream icon-only" id="guideBtn" title="How Newton's Law Works" aria-label="How Newton's Law Works">?</button>
+        <button class="pazu-btn btn-cream icon-only" id="soundBtn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+        <button class="pazu-btn btn-lavender" id="newRunBtn" title="Start a New Experiment">↻ New</button>
+      </div>
+    </header>
+
+    <!-- ========== MAIN WORKSPACE ========== -->
+    <main class="workspace">
+      <!-- LEFT PANEL: INTERACTIVE PAZU KITCHEN WITH IN-SCENE CONTROLS -->
+      <section class="stage-card" aria-label="Interactive Kitchen Lab">
+        <!-- Clean Newton Tip Header Strip (never overlaps kitchen objects) -->
+        <div class="newton-strip" id="newtonBubble">
+          <div class="newton-avatar" aria-hidden="true">
+            <svg width="36" height="36" viewBox="0 0 44 44" fill="none">
+              <circle cx="11" cy="22" r="7" fill="#F8F5F0" stroke="#4A3528" stroke-width="2.2"/>
+              <circle cx="33" cy="22" r="7" fill="#F8F5F0" stroke="#4A3528" stroke-width="2.2"/>
+              <circle cx="13" cy="14" r="6.5" fill="#FFFFFF" stroke="#4A3528" stroke-width="2.2"/>
+              <circle cx="31" cy="14" r="6.5" fill="#FFFFFF" stroke="#4A3528" stroke-width="2.2"/>
+              <circle cx="22" cy="12" r="7" fill="#FFFFFF" stroke="#4A3528" stroke-width="2.2"/>
+              <circle cx="22" cy="24" r="10.5" fill="#FFE0C2" stroke="#4A3528" stroke-width="2.2"/>
+              <circle cx="18.3" cy="23" r="1.7" fill="#4A3528"/>
+              <circle cx="25.7" cy="23" r="1.7" fill="#4A3528"/>
+              <circle cx="18.8" cy="22.4" r="0.6" fill="#FFFFFF"/>
+              <circle cx="26.2" cy="22.4" r="0.6" fill="#FFFFFF"/>
+              <ellipse cx="15.5" cy="26" rx="2.1" ry="1.2" fill="#FF9E9E"/>
+              <ellipse cx="28.5" cy="26" rx="2.1" ry="1.2" fill="#FF9E9E"/>
+              <path d="M19.5 27.5Q22 29.8 24.5 27.5" stroke="#4A3528" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="22" cy="6.5" r="3.4" fill="#FF6B6B" stroke="#4A3528" stroke-width="1.6"/>
+              <path d="M22 3.1V1.6" stroke="#4A3528" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="newton-text" id="newtonText" aria-live="polite">
+            Drag the thermometers &amp; isolation slider, then tap <strong>Boil!</strong>
+          </div>
+        </div>
+
+        <!-- FULL PAZU VECTOR KITCHEN SCENE -->
+        <div class="stage-svg-wrap">
+          <svg id="kitchenSvg" viewBox="0 0 820 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive Pazu kitchen with kettle, thermos flask, interactive kettle and room thermometers, and isolation slider">
+            <defs>
+              <!-- Dynamic Wall Gradient -->
+              <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop id="wallStopTop" offset="0%" stop-color="#FFF4DC"/>
+                <stop id="wallStopBot" offset="100%" stop-color="#FFE7C7"/>
+              </linearGradient>
+              <!-- Dynamic Sky Gradient -->
+              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop id="skyStopTop" offset="0%" stop-color="#87D4FF"/>
+                <stop id="skyStopBot" offset="100%" stop-color="#DDF4FF"/>
+              </linearGradient>
+              <!-- Wood Countertop -->
+              <linearGradient id="counterGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#F7C78C"/>
+                <stop offset="100%" stop-color="#E5A964"/>
+              </linearGradient>
+              <linearGradient id="counterFrontGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#D89452"/>
+                <stop offset="100%" stop-color="#C07C3E"/>
+              </linearGradient>
+              <!-- Isolation Track Gradient -->
+              <linearGradient id="isoTrackGrad" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0%" stop-color="#FFE8CC"/>
+                <stop offset="50%" stop-color="#C8B6FF"/>
+                <stop offset="100%" stop-color="#845EF7"/>
+              </linearGradient>
+              <!-- Kettle Water Clip -->
+              <clipPath id="kettleWindowClip">
+                <rect x="182" y="232" width="84" height="74" rx="18"/>
+              </clipPath>
+              <!-- Thermos Water Clip -->
+              <clipPath id="thermosWindowClip">
+                <rect x="469" y="220" width="66" height="96" rx="18"/>
+              </clipPath>
+              <!-- Window Interior Clip -->
+              <clipPath id="windowClip">
+                <rect x="238" y="30" width="200" height="140" rx="16"/>
+              </clipPath>
+              <!-- Vacuum Shield Shimmer -->
+              <linearGradient id="vacuumGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#D5B8FF"/>
+                <stop offset="50%" stop-color="#FFE680"/>
+                <stop offset="100%" stop-color="#9BE7FF"/>
+              </linearGradient>
+              <!-- Kettle Heat Glow -->
+              <radialGradient id="heaterGlowGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FF5A5F" stop-opacity="0.85"/>
+                <stop offset="65%" stop-color="#FFA94D" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#FFA94D" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <!-- ===== WALLPAPER & BACKSPLASH ===== -->
+            <rect x="0" y="0" width="820" height="336" fill="url(#wallGrad)"/>
+            <g opacity="0.22" fill="#FFFFFF">
+              <rect x="52" y="0" width="26" height="270"/>
+              <rect x="132" y="0" width="26" height="270"/>
+              <rect x="560" y="0" width="26" height="270"/>
+              <rect x="640" y="0" width="26" height="270"/>
+              <rect x="740" y="0" width="26" height="270"/>
+            </g>
+            <!-- Kitchen Tile Backsplash -->
+            <rect x="0" y="264" width="820" height="74" fill="#FFFDF8" stroke="#4A3528" stroke-width="2.5"/>
+            <g stroke="#EDE0CE" stroke-width="2">
+              <line x1="0" y1="300" x2="820" y2="300"/>
+              <line x1="82" y1="264" x2="82" y2="338"/>
+              <line x1="164" y1="264" x2="164" y2="338"/>
+              <line x1="246" y1="264" x2="246" y2="338"/>
+              <line x1="328" y1="264" x2="328" y2="338"/>
+              <line x1="410" y1="264" x2="410" y2="338"/>
+              <line x1="492" y1="264" x2="492" y2="338"/>
+              <line x1="574" y1="264" x2="574" y2="338"/>
+              <line x1="656" y1="264" x2="656" y2="338"/>
+              <line x1="738" y1="264" x2="738" y2="338"/>
+            </g>
+
+            <!-- ===== WALL CLOCK (SHOWS SIMULATED TIME) ===== -->
+            <g id="wallClock" transform="translate(164, 74)">
+              <circle cx="0" cy="0" r="34" fill="#FFD93D" stroke="#4A3528" stroke-width="3.2"/>
+              <circle cx="0" cy="0" r="26" fill="#FFFDF7" stroke="#4A3528" stroke-width="2.2"/>
+              <circle cx="0" cy="-19" r="2.2" fill="#4A3528"/>
+              <circle cx="19" cy="0" r="2.2" fill="#4A3528"/>
+              <circle cx="0" cy="19" r="2.2" fill="#4A3528"/>
+              <circle cx="-19" cy="0" r="2.2" fill="#4A3528"/>
+              <line id="clockHourHand" x1="0" y1="0" x2="0" y2="-12" stroke="#4A3528" stroke-width="3.4" stroke-linecap="round"/>
+              <line id="clockMinHand" x1="0" y1="0" x2="0" y2="-19" stroke="#FF6B6B" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="0" cy="0" r="3.4" fill="#4A3528"/>
+            </g>
+
+            <!-- ===== KITCHEN WINDOW (REFLECTS ROOM TEMP) ===== -->
+            <g id="kitchenWindow">
+              <rect x="228" y="20" width="220" height="160" rx="22" fill="#FFFDF7" stroke="#4A3528" stroke-width="3.5"/>
+              <g clip-path="url(#windowClip)">
+                <rect x="238" y="30" width="200" height="140" fill="url(#skyGrad)"/>
+                <ellipse id="hillBack" cx="298" cy="176" rx="105" ry="40" fill="#9CE5B4"/>
+                <ellipse id="hillFront" cx="402" cy="182" rx="105" ry="38" fill="#6FD497"/>
+
+                <!-- Sun -->
+                <g id="windowSun" transform="translate(396, 64)">
+                  <g class="sun-rays" stroke="#FFD43B" stroke-width="3.8" stroke-linecap="round">
+                    <line x1="0" y1="-25" x2="0" y2="-18"/>
+                    <line x1="0" y1="18" x2="0" y2="25"/>
+                    <line x1="-25" y1="0" x2="-18" y2="0"/>
+                    <line x1="18" y1="0" x2="25" y2="0"/>
+                    <line x1="-18" y1="-18" x2="-13" y2="-13"/>
+                    <line x1="13" y1="13" x2="18" y2="18"/>
+                    <line x1="-18" y1="18" x2="-13" y2="13"/>
+                    <line x1="13" y1="-13" x2="18" y2="-18"/>
+                  </g>
+                  <circle cx="0" cy="0" r="14" fill="#FFE066" stroke="#4A3528" stroke-width="2.3"/>
+                  <circle cx="-4" cy="-1.5" r="1.5" fill="#4A3528"/>
+                  <circle cx="4" cy="-1.5" r="1.5" fill="#4A3528"/>
+                  <path d="M-3 3Q0 5.8 3 3" stroke="#4A3528" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                </g>
+
+                <!-- Clouds -->
+                <g id="windowClouds" fill="#FFFFFF" opacity="0.92">
+                  <path d="M256 80C256 73 262 67 270 68C273 61 284 59 291 65C298 64 305 70 305 77C305 83 300 86 294 86H264C259 86 256 84 256 80Z"/>
+                  <path d="M322 60C322 55 326 52 331 53C333 48 340 47 344 51C349 51 353 55 353 59C353 63 350 65 347 65H327C324 65 322 63 322 60Z" opacity="0.82"/>
+                </g>
+
+                <!-- Snowflakes + Frost -->
+                <g id="windowSnow" opacity="0">
+                  <circle class="snow-flake" cx="266" cy="36" r="4" fill="#FFFFFF"/>
+                  <circle class="snow-flake s2" cx="314" cy="34" r="3.5" fill="#FFFFFF"/>
+                  <circle class="snow-flake s3" cx="364" cy="38" r="4.2" fill="#FFFFFF"/>
+                  <circle class="snow-flake s4" cx="412" cy="35" r="3.5" fill="#FFFFFF"/>
+                  <circle class="snow-flake s2" cx="288" cy="48" r="2.8" fill="#E7F5FF"/>
+                  <circle class="snow-flake s3" cx="386" cy="46" r="3" fill="#E7F5FF"/>
+                  <path d="M238 30L278 30Q254 40 238 66Z" fill="#FFFFFF" opacity="0.55"/>
+                  <path d="M438 30L398 30Q422 40 438 66Z" fill="#FFFFFF" opacity="0.55"/>
+                </g>
+
+                <!-- Panes -->
+                <line x1="338" y1="30" x2="338" y2="170" stroke="#FFFDF7" stroke-width="6.5"/>
+                <line x1="338" y1="30" x2="338" y2="170" stroke="#4A3528" stroke-width="2.4"/>
+                <line x1="238" y1="100" x2="438" y2="100" stroke="#FFFDF7" stroke-width="6.5"/>
+                <line x1="238" y1="100" x2="438" y2="100" stroke="#4A3528" stroke-width="2.4"/>
+              </g>
+              <rect x="238" y="30" width="200" height="140" rx="16" fill="none" stroke="#4A3528" stroke-width="2.8"/>
+
+              <!-- Curtains -->
+              <path d="M230 24H259C255 74 246 122 230 164Z" fill="#FFB5C5" stroke="#4A3528" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M446 24H417C421 74 430 122 446 164Z" fill="#FFB5C5" stroke="#4A3528" stroke-width="2.5" stroke-linejoin="round"/>
+              <!-- Windowsill -->
+              <rect x="220" y="174" width="236" height="14" rx="7" fill="#F9E5C8" stroke="#4A3528" stroke-width="3"/>
+              <!-- Potted Plant -->
+              <g transform="translate(248, 148)">
+                <path d="M12 10C6 1 0 3 2 11C4 14 10 14 12 10Z" fill="#51CF66" stroke="#4A3528" stroke-width="2"/>
+                <path d="M16 9C22 0 28 3 25 11C23 14 18 14 16 9Z" fill="#40C057" stroke="#4A3528" stroke-width="2"/>
+                <path d="M14 9C12 -2 18 -3 17 8Z" fill="#69DB7C" stroke="#4A3528" stroke-width="2"/>
+                <path d="M5 10H23L20 26H8Z" fill="#FF922B" stroke="#4A3528" stroke-width="2.3" stroke-linejoin="round"/>
+                <rect x="3" y="8" width="22" height="5" rx="2.5" fill="#FFA94D" stroke="#4A3528" stroke-width="2"/>
+              </g>
+            </g>
+
+            <!-- ===== WOODEN KITCHEN COUNTERTOP ===== -->
+            <rect x="0" y="334" width="820" height="32" fill="url(#counterGrad)" stroke="#4A3528" stroke-width="3.2"/>
+            <rect x="0" y="366" width="820" height="94" fill="url(#counterFrontGrad)" stroke="#4A3528" stroke-width="3.2"/>
+            <line x1="16" y1="342" x2="804" y2="342" stroke="#FFE6BD" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+            <!-- Coaster mat under thermos -->
+            <ellipse cx="502" cy="348" rx="68" ry="12" fill="#FFE8A3" stroke="#4A3528" stroke-width="2.6"/>
+
+            <!-- ===== 1. INTERACTIVE KETTLE TEMP THERMOMETER (NEXT TO KETTLE) ===== -->
+            <g id="kettleThermoControl" class="svg-slider-widget" transform="translate(18, 26)" role="slider" tabindex="0" aria-label="Kettle target temperature in Celsius" aria-valuemin="25" aria-valuemax="100" aria-valuenow="95">
+              <rect x="0" y="4" width="94" height="302" rx="22" fill="rgba(74, 53, 40, 0.14)"/>
+              <rect x="0" y="0" width="94" height="302" rx="22" fill="#FFFDF8" stroke="#4A3528" stroke-width="3"/>
+              <text id="kettleControlTitle" x="47" y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#C92A2A">🔥 KETTLE</text>
+              <!-- Scale ticks -->
+              <g font-size="9.5" font-weight="700" fill="#8B7364" text-anchor="end">
+                <text x="34" y="49">100°</text>
+                <text x="34" y="108">75°</text>
+                <text x="34" y="166">50°</text>
+                <text x="34" y="225">25°</text>
+              </g>
+              <g stroke="#D0C0B0" stroke-width="1.6" stroke-linecap="round">
+                <line x1="36" y1="46" x2="41" y2="46"/>
+                <line x1="36" y1="105" x2="41" y2="105"/>
+                <line x1="36" y1="163" x2="41" y2="163"/>
+                <line x1="36" y1="222" x2="41" y2="222"/>
+              </g>
+              <!-- Tube -->
+              <rect x="42" y="38" width="18" height="192" rx="9" fill="#FFF0F0" stroke="#4A3528" stroke-width="2.4"/>
+              <rect id="kettleThermoFill" x="46" y="58" width="10" height="172" rx="5" fill="#FF6B6B"/>
+              <!-- Bulb -->
+              <circle id="kettleThermoBulb" cx="51" cy="239" r="15" fill="#FF6B6B" stroke="#4A3528" stroke-width="2.6"/>
+              <circle cx="46" cy="234" r="3.4" fill="#FFFFFF" opacity="0.65"/>
+              <!-- Draggable knob -->
+              <g id="kettleThermoKnob" transform="translate(51, 58)">
+                <circle cx="0" cy="0" r="12.5" fill="#FFFFFF" stroke="#4A3528" stroke-width="2.8"/>
+                <circle cx="0" cy="0" r="4.8" fill="#FF6B6B"/>
+              </g>
+              <!-- Numeric readout pill -->
+              <rect x="11" y="266" width="72" height="26" rx="13" fill="#FFE8E8" stroke="#4A3528" stroke-width="2.2"/>
+              <text id="kettleTargetBadge" x="47" y="283" text-anchor="middle" font-size="13.5" font-weight="700" fill="#C92A2A">95°C</text>
+            </g>
+
+            <!-- ===== 2. INTERACTIVE ROOM TEMP THERMOMETER (NEXT TO THERMOS) ===== -->
+            <g id="roomThermoControl" class="svg-slider-widget" transform="translate(604, 26)" role="slider" tabindex="0" aria-label="Room temperature in Celsius" aria-valuemin="-20" aria-valuemax="40" aria-valuenow="20">
+              <rect x="0" y="4" width="94" height="302" rx="22" fill="rgba(74, 53, 40, 0.14)"/>
+              <rect x="0" y="0" width="94" height="302" rx="22" fill="#FFFDF8" stroke="#4A3528" stroke-width="3"/>
+              <text x="47" y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1864AB"><tspan id="roomWeatherIcon">🌤️</tspan> <tspan id="roomControlTitle">ROOM</tspan></text>
+              <!-- Scale ticks (40° to -20°, with 0° freezing line) -->
+              <g font-size="9.5" font-weight="700" fill="#8B7364" text-anchor="start">
+                <text x="63" y="49">40°</text>
+                <text x="63" y="108">20°</text>
+                <text x="63" y="166" fill="#1C7ED6">0°❄</text>
+                <text x="63" y="225">-20°</text>
+              </g>
+              <g stroke="#D0C0B0" stroke-width="1.6" stroke-linecap="round">
+                <line x1="57" y1="46" x2="61" y2="46"/>
+                <line x1="57" y1="105" x2="61" y2="105"/>
+                <line x1="56" y1="163" x2="61" y2="163" stroke="#339AF0" stroke-width="2"/>
+                <line x1="57" y1="222" x2="61" y2="222"/>
+              </g>
+              <!-- Tube -->
+              <rect x="38" y="38" width="18" height="192" rx="9" fill="#EEF6FF" stroke="#4A3528" stroke-width="2.4"/>
+              <rect id="roomThermoFill" x="42" y="105" width="10" height="125" rx="5" fill="#54B8FF"/>
+              <!-- Bulb -->
+              <circle id="roomThermoBulb" cx="47" cy="239" r="15" fill="#54B8FF" stroke="#4A3528" stroke-width="2.6"/>
+              <circle cx="42" cy="234" r="3.4" fill="#FFFFFF" opacity="0.65"/>
+              <!-- Draggable knob -->
+              <g id="roomThermoKnob" transform="translate(47, 105)">
+                <circle cx="0" cy="0" r="12.5" fill="#FFFFFF" stroke="#4A3528" stroke-width="2.8"/>
+                <circle cx="0" cy="0" r="4.8" fill="#339AF0"/>
+              </g>
+              <!-- Numeric readout pill -->
+              <rect x="11" y="266" width="72" height="26" rx="13" fill="#E5F4FF" stroke="#4A3528" stroke-width="2.2"/>
+              <text id="roomThermoText" x="47" y="283" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1864AB">20°C</text>
+            </g>
+
+            <!-- ===== 3. INTERACTIVE ISOLATION SLIDER (NEXT TO THERMOS) ===== -->
+            <g id="isoControl" class="svg-slider-widget" transform="translate(710, 26)" role="slider" tabindex="0" aria-label="Thermos isolation factor percentage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="45">
+              <rect x="0" y="4" width="94" height="302" rx="22" fill="rgba(74, 53, 40, 0.14)"/>
+              <rect x="0" y="0" width="94" height="302" rx="22" fill="#FFFDF8" stroke="#4A3528" stroke-width="3"/>
+              <text id="isoControlTitle" x="47" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="#5F3DC4">🧥 ISOLATE</text>
+              <!-- Scale ticks -->
+              <g font-size="9.5" font-weight="700" fill="#8B7364" text-anchor="start">
+                <text x="60" y="51">100%</text>
+                <text x="60" y="97">75%</text>
+                <text x="60" y="143">50%</text>
+                <text x="60" y="189">25%</text>
+                <text x="60" y="235">0%</text>
+              </g>
+              <g stroke="#D0C0B0" stroke-width="1.6" stroke-linecap="round">
+                <line x1="54" y1="48" x2="58" y2="48"/>
+                <line x1="54" y1="94" x2="58" y2="94"/>
+                <line x1="54" y1="140" x2="58" y2="140"/>
+                <line x1="54" y1="186" x2="58" y2="186"/>
+                <line x1="54" y1="232" x2="58" y2="232"/>
+              </g>
+              <!-- Vertical slider track -->
+              <rect x="35" y="40" width="18" height="200" rx="9" fill="#F3ECFF" stroke="#4A3528" stroke-width="2.4"/>
+              <rect id="isoTrackFill" x="38" y="149" width="12" height="89" rx="6" fill="url(#isoTrackGrad)"/>
+              <!-- Draggable knob -->
+              <g id="isoKnob" transform="translate(44, 149)">
+                <circle cx="0" cy="0" r="12.5" fill="#FFFFFF" stroke="#4A3528" stroke-width="2.8"/>
+                <circle cx="0" cy="0" r="4.8" fill="#9B7BFF"/>
+              </g>
+              <!-- Numeric readout pill + jacket label -->
+              <rect x="11" y="252" width="72" height="24" rx="12" fill="#F0EAFF" stroke="#4A3528" stroke-width="2.2"/>
+              <text id="isoBadge" x="47" y="268" text-anchor="middle" font-size="13" font-weight="700" fill="#5F3DC4">45%</text>
+              <text id="isoName" x="47" y="292" text-anchor="middle" font-size="10.8" font-weight="700" fill="#6E5547">Knit Sleeve</text>
+            </g>
+
+            <!-- ===== KETTLE HEATING BASE ===== -->
+            <g id="kettleBase">
+              <ellipse id="heaterGlow" cx="224" cy="330" rx="76" ry="18" fill="url(#heaterGlowGrad)" opacity="0"/>
+              <rect x="154" y="326" width="140" height="22" rx="10" fill="#6F5B4F" stroke="#4A3528" stroke-width="3"/>
+              <rect x="169" y="331" width="110" height="6" rx="3" fill="#8B7364"/>
+              <circle id="baseLed" cx="274" cy="337" r="4.5" fill="#95D5B2" stroke="#4A3528" stroke-width="1.8"/>
+            </g>
+
+            <!-- ===== DRAG-TO-POUR HINT ARROW ===== -->
+            <g id="dragHint" opacity="0" style="pointer-events:none;">
+              <g class="drag-hint-arrow">
+                <path d="M318 206 Q380 154 434 190" fill="none" stroke="#FF6B6B" stroke-width="5" stroke-dasharray="10 8" stroke-linecap="round"/>
+                <path d="M423 176 L440 192 L418 197" fill="none" stroke="#FF6B6B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+              <rect x="294" y="146" width="168" height="26" rx="13" fill="#FFFDF7" stroke="#4A3528" stroke-width="2.4"/>
+              <text id="dragHintText" x="378" y="163" text-anchor="middle" font-size="11.2" font-weight="700" fill="#E04848">Drag or Tap Pour!</text>
+            </g>
+
+            <!-- ===== POURING WATER STREAM ===== -->
+            <g id="pourStream" opacity="0" style="pointer-events:none;">
+              <path id="pourArcOuter" d="M438 171 Q485 170 495 204 L509 204 Q498 160 440 162 Z" fill="#FF8787" stroke="#4A3528" stroke-width="2.4" stroke-linejoin="round"/>
+              <path id="pourArcShine" d="M446 166 Q485 167 501 199" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+              <circle class="pour-drop" cx="500" cy="196" r="4" fill="#FFFFFF" opacity="0.85"/>
+              <circle class="pour-drop d2" cx="507" cy="192" r="3.2" fill="#FFFFFF" opacity="0.85"/>
+              <circle class="pour-drop d3" cx="496" cy="201" r="2.8" fill="#FFFFFF" opacity="0.85"/>
+            </g>
+
+            <!-- ===== THERMOS FLASK STATION ===== -->
+            <g id="thermosGroup">
+              <!-- Heat Escape Waves -->
+              <g id="heatWavesGroup" opacity="0">
+                <path class="heat-wave" d="M575 228 Q587 218 579 208 Q571 198 583 188" fill="none" stroke="#FF6B6B" stroke-width="3.6" stroke-linecap="round"/>
+                <path class="heat-wave hw2" d="M581 270 Q593 260 585 250 Q577 240 589 230" fill="none" stroke="#FF922B" stroke-width="3.4" stroke-linecap="round"/>
+                <path class="heat-wave hw3" d="M573 306 Q585 296 577 286 Q569 276 581 266" fill="none" stroke="#FF6B6B" stroke-width="3.2" stroke-linecap="round"/>
+                <path class="heat-wave-left" d="M429 228 Q417 218 425 208 Q433 198 421 188" fill="none" stroke="#FF6B6B" stroke-width="3.6" stroke-linecap="round"/>
+                <path class="heat-wave-left hw2" d="M423 270 Q411 260 419 250 Q427 240 415 230" fill="none" stroke="#FF922B" stroke-width="3.4" stroke-linecap="round"/>
+                <path class="heat-wave-left hw3" d="M431 306 Q419 296 427 286 Q435 276 423 266" fill="none" stroke="#FF6B6B" stroke-width="3.2" stroke-linecap="round"/>
+              </g>
+
+              <!-- Thermos Steam -->
+              <g id="thermosSteam" opacity="0">
+                <path class="steam-puff" d="M491 178 Q481 162 492 148 Q502 136 493 124" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+                <path class="steam-puff d2" d="M509 176 Q519 160 508 146 Q499 134 509 122" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+                <circle class="steam-puff d3" cx="501" cy="158" r="7" fill="#FFFFFF"/>
+              </g>
+
+              <!-- Thermos Neck -->
+              <rect x="471" y="182" width="62" height="22" rx="8" fill="#E9ECEF" stroke="#4A3528" stroke-width="3"/>
+
+              <!-- Thermos Body Base -->
+              <rect id="thermosBody" x="443" y="198" width="118" height="146" rx="28" fill="#FFD166" stroke="#4A3528" stroke-width="3.5"/>
+
+              <!-- INSULATION SKIN 1: Bare Thin Metal Flask -->
+              <g id="skinBare" opacity="0">
+                <rect x="446" y="201" width="112" height="140" rx="25" fill="#F1F3F5"/>
+                <rect x="453" y="210" width="12" height="122" rx="6" fill="#FFFFFF" opacity="0.8"/>
+                <rect x="443" y="198" width="118" height="146" rx="28" fill="none" stroke="#4A3528" stroke-width="3.5"/>
+              </g>
+
+              <!-- INSULATION SKIN 2: Cozy Knit Sweater Sleeve -->
+              <g id="skinKnit" opacity="1">
+                <rect x="443" y="198" width="118" height="146" rx="28" fill="#FFB8C6" stroke="#4A3528" stroke-width="3.5"/>
+                <rect x="446" y="214" width="112" height="14" fill="#FFE066" opacity="0.85"/>
+                <rect x="446" y="308" width="112" height="14" fill="#91E5D0" opacity="0.85"/>
+                <path d="M451 221 L459 217 L467 221 L475 217 L483 221 M523 221 L531 217 L539 221 L547 217 L553 221" stroke="#4A3528" stroke-width="1.8" fill="none" opacity="0.45"/>
+                <rect x="443" y="198" width="118" height="146" rx="28" fill="none" stroke="#4A3528" stroke-width="3.5"/>
+              </g>
+
+              <!-- INSULATION SKIN 3: Quilted Thermo Jacket -->
+              <g id="skinJacket" opacity="0">
+                <rect x="439" y="196" width="126" height="150" rx="30" fill="#66D9E8" stroke="#4A3528" stroke-width="3.5"/>
+                <line x1="441" y1="234" x2="563" y2="234" stroke="#22B8CF" stroke-width="3"/>
+                <line x1="441" y1="272" x2="563" y2="272" stroke="#22B8CF" stroke-width="3"/>
+                <line x1="441" y1="310" x2="563" y2="310" stroke="#22B8CF" stroke-width="3"/>
+                <rect x="439" y="196" width="126" height="150" rx="30" fill="none" stroke="#4A3528" stroke-width="3.5"/>
+              </g>
+
+              <!-- INSULATION SKIN 4: Space Vacuum Super-Flask -->
+              <g id="skinVacuum" opacity="0">
+                <rect x="435" y="194" width="134" height="154" rx="32" fill="url(#vacuumGrad)" stroke="#4A3528" stroke-width="3.5"/>
+                <rect x="443" y="202" width="118" height="138" rx="26" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-dasharray="6 5" opacity="0.85"/>
+                <path d="M427 212 L430 204 L433 212 L441 215 L433 218 L430 226 L427 218 L419 215 Z" fill="#FFD93D" stroke="#4A3528" stroke-width="1.5"/>
+                <path d="M571 296 L573.5 290 L576 296 L582 298.5 L576 301 L573.5 307 L571 301 L565 298.5 Z" fill="#FFD93D" stroke="#4A3528" stroke-width="1.5"/>
+              </g>
+
+              <!-- Thermos Front Water-Level Window -->
+              <rect x="469" y="220" width="66" height="96" rx="18" fill="#FFFDF8" stroke="#4A3528" stroke-width="2.8"/>
+              <g clip-path="url(#thermosWindowClip)">
+                <rect id="thermosLiquid" x="467" y="318" width="70" height="0" fill="#FF6B6B"/>
+                <ellipse id="thermosSurface" cx="502" cy="318" rx="34" ry="5" fill="#FFA8A8" opacity="0"/>
+                <!-- Freezing Ice Crystal Overlay (grows during 0°C freezing enthalpy plateau) -->
+                <g id="thermosIceLayer" opacity="0">
+                  <rect id="thermosIceBlock" x="467" y="235" width="70" height="83" fill="#D0EBFF" opacity="0.72"/>
+                  <path d="M472 246 L488 262 M512 242 L494 260 M476 286 L496 270 M508 292 L528 274" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+                  <rect x="476" y="242" width="14" height="14" rx="4" transform="rotate(-12 483 249)" fill="#E7F5FF" stroke="#74C0FC" stroke-width="2"/>
+                  <rect x="510" y="246" width="13" height="13" rx="3.5" transform="rotate(14 516 252)" fill="#E7F5FF" stroke="#74C0FC" stroke-width="2"/>
+                </g>
+              </g>
+              <rect x="475" y="227" width="8" height="36" rx="4" fill="#FFFFFF" opacity="0.65"/>
+              <rect x="469" y="220" width="66" height="96" rx="18" fill="none" stroke="#4A3528" stroke-width="2.8"/>
+
+              <!-- Thermos Kawaii Face -->
+              <g id="thermosFace" transform="translate(502, 270)">
+                <circle cx="-13" cy="-2" r="3.3" fill="#4A3528"/>
+                <circle cx="13" cy="-2" r="3.3" fill="#4A3528"/>
+                <circle cx="-12" cy="-3.2" r="1.2" fill="#FFFFFF"/>
+                <circle cx="14" cy="-3.2" r="1.2" fill="#FFFFFF"/>
+                <ellipse id="thermosBlushL" cx="-19" cy="4" rx="4.2" ry="2.4" fill="#FF8787" opacity="0.7"/>
+                <ellipse id="thermosBlushR" cx="19" cy="4" rx="4.2" ry="2.4" fill="#FF8787" opacity="0.7"/>
+                <path id="thermosMouth" d="M-5 5 Q0 10 5 5" fill="none" stroke="#4A3528" stroke-width="2.6" stroke-linecap="round"/>
+              </g>
+
+              <!-- Thermos Cap -->
+              <g id="thermosCap" transform="translate(0, 0)">
+                <path d="M465 186 C465 165 477 158 502 158 C527 158 539 165 539 186 Z" fill="#FF9F43" stroke="#4A3528" stroke-width="3.2" stroke-linejoin="round"/>
+                <rect x="462" y="180" width="80" height="12" rx="6" fill="#FFD93D" stroke="#4A3528" stroke-width="2.8"/>
+                <ellipse cx="487" cy="168" rx="9" ry="3.5" fill="#FFFFFF" opacity="0.45"/>
+              </g>
+
+              <!-- Floating Live Thermos Temperature Badge -->
+              <g id="thermosTempBadge" transform="translate(502, 130)">
+                <rect x="-52" y="-17" width="104" height="32" rx="16" fill="#FFFDF7" stroke="#4A3528" stroke-width="2.8"/>
+                <text id="thermosTempText" x="0" y="4" text-anchor="middle" font-size="14" font-weight="700" fill="#7B6050">Empty</text>
+              </g>
+            </g>
+
+            <!-- ===== ELECTRIC KETTLE (INTERACTIVE & DRAGGABLE) ===== -->
+            <g id="kettleWrapper" transform="translate(0, 0)">
+              <g id="kettleGroup" class="kettle-group">
+                <!-- Steam puffs -->
+                <g id="kettleSteam" opacity="0">
+                  <circle class="steam-puff" cx="307" cy="196" r="9" fill="#FFFFFF"/>
+                  <circle class="steam-puff d2" cx="317" cy="184" r="12" fill="#FFFFFF"/>
+                  <circle class="steam-puff d3" cx="303" cy="176" r="8" fill="#FFFFFF"/>
+                </g>
+
+                <!-- Handle -->
+                <path d="M163 219 C125 219 123 296 165 300" fill="none" stroke="#4A3528" stroke-width="18" stroke-linecap="round"/>
+                <path d="M163 219 C125 219 123 296 165 300" fill="none" stroke="#54B8FF" stroke-width="11" stroke-linecap="round"/>
+
+                <!-- Spout -->
+                <path d="M281 212 L315 202 L291 252 Z" fill="#9EE6CF" stroke="#4A3528" stroke-width="3.2" stroke-linejoin="round"/>
+
+                <!-- Body -->
+                <path d="M169 198 C163 234 157 292 169 322 C173 328 185 330 224 330 C263 330 275 328 279 322 C291 292 285 234 279 198 Z" fill="#9EE6CF" stroke="#4A3528" stroke-width="3.5" stroke-linejoin="round"/>
+                <path d="M175 210 C171 238 169 278 175 306" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" opacity="0.55"/>
+
+                <!-- Water Belly Window -->
+                <rect x="182" y="232" width="84" height="74" rx="18" fill="#FFFDF8" stroke="#4A3528" stroke-width="2.8"/>
+                <g clip-path="url(#kettleWindowClip)">
+                  <rect id="kettleLiquid" x="180" y="244" width="88" height="64" fill="#74C0FC"/>
+                  <ellipse id="kettleSurface" cx="224" cy="244" rx="44" ry="5.5" fill="#A5D8FF"/>
+                  <g id="kettleBubbles" opacity="0">
+                    <circle class="bubble-dot" cx="201" cy="278" r="4.5" fill="#FFFFFF" opacity="0.9"/>
+                    <circle class="bubble-dot b2" cx="221" cy="286" r="5.5" fill="#FFFFFF" opacity="0.9"/>
+                    <circle class="bubble-dot b3" cx="241" cy="280" r="4" fill="#FFFFFF" opacity="0.9"/>
+                    <circle class="bubble-dot b4" cx="211" cy="292" r="3.5" fill="#FFFFFF" opacity="0.9"/>
+                    <circle class="bubble-dot b5" cx="233" cy="290" r="4.8" fill="#FFFFFF" opacity="0.9"/>
+                  </g>
+                </g>
+                <rect x="182" y="232" width="84" height="74" rx="18" fill="none" stroke="#4A3528" stroke-width="2.8"/>
+
+                <!-- Kawaii Face -->
+                <g id="kettleFace" transform="translate(224, 271)">
+                  <circle cx="-15" cy="-2" r="3.5" fill="#4A3528"/>
+                  <circle cx="15" cy="-2" r="3.5" fill="#4A3528"/>
+                  <circle cx="-14" cy="-3.2" r="1.3" fill="#FFFFFF"/>
+                  <circle cx="16" cy="-3.2" r="1.3" fill="#FFFFFF"/>
+                  <ellipse id="kettleBlushL" cx="-22" cy="4" rx="4.5" ry="2.5" fill="#FF8787" opacity="0.55"/>
+                  <ellipse id="kettleBlushR" cx="22" cy="4" rx="4.5" ry="2.5" fill="#FF8787" opacity="0.55"/>
+                  <path id="kettleMouth" d="M-5.5 5 Q0 10.5 5.5 5" fill="none" stroke="#4A3528" stroke-width="2.6" stroke-linecap="round"/>
+                </g>
+
+                <!-- Lid -->
+                <path d="M169 198 C175 178 195 172 224 172 C253 172 273 178 279 198 Z" fill="#54B8FF" stroke="#4A3528" stroke-width="3.2" stroke-linejoin="round"/>
+                <circle cx="224" cy="168" r="8" fill="#FFD93D" stroke="#4A3528" stroke-width="2.8"/>
+
+                <!-- Kettle Live Temp Pill -->
+                <g transform="translate(224, 142)">
+                  <rect x="-40" y="-16" width="80" height="30" rx="15" fill="#FFFDF7" stroke="#4A3528" stroke-width="2.8"/>
+                  <text id="kettleTempText" x="0" y="4" text-anchor="middle" font-size="14" font-weight="700" fill="#1864AB">20°C</text>
+                </g>
+              </g>
+            </g>
+          </svg>
+
+          <!-- PRIMARY STAGE ACTION BAR -->
+          <div class="stage-action-bar" id="stageActionBar">
+            <button class="pazu-btn btn-coral btn-big pulse-cta" id="primaryActionBtn">
+              🔥 Boil Water to 95°C
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: SPACIOUS LIVE GRAPH + BUILT-IN TIME SPEED BUTTONS -->
+      <section class="panel-card graph-card" aria-label="Temperature versus Time Graph">
+        <div class="panel-head">
+          <div class="panel-title-group">
+            <h2 class="panel-title" id="graphTitle">📈 Temperature vs. Time</h2>
+            <span class="eq-horizon-pill" id="eqHorizonPill">Equilibrium ≈ 5h</span>
+          </div>
+          <div class="panel-tools">
+            <button class="chip-btn" id="saveCompareBtn" title="Pin current curve to compare with next run">📌 Compare</button>
+            <button class="chip-btn" id="clearRunsBtn" title="Clear pinned curves" style="display:none;">Clear</button>
+          </div>
+        </div>
+
+        <div class="graph-wrap">
+          <canvas id="tempGraph" aria-label="Temperature versus time graph"></canvas>
+        </div>
+
+        <!-- TIME SPEED BUTTONS BUILT RIGHT INTO THE GRAPH -->
+        <div class="graph-speed-bar">
+          <button class="pazu-btn btn-yellow play-pause-btn" id="playPauseBtn" title="Pause or Resume time" aria-label="Pause or resume simulation">⏸</button>
+          <div class="speed-pills" id="speedPills" role="group" aria-label="Time speed multiplier">
+            <button class="speed-pill" data-speed="1">1×</button>
+            <button class="speed-pill" data-speed="10">10×</button>
+            <button class="speed-pill active" data-speed="60">60×</button>
+            <button class="speed-pill" data-speed="300">300×</button>
+            <button class="speed-pill" data-speed="1200">1200×</button>
+          </div>
+          <span class="elapsed-pill" id="elapsedBadge">⏱️ 0m 00s</span>
+        </div>
+
+        <div class="run-legend" id="runLegend">
+          <span class="legend-item">
+            <span class="legend-swatch" style="background:#FF6B6B;"></span>
+            <span>Current Run</span>
+          </span>
+          <span class="legend-item">
+            <span class="legend-swatch" style="background:#339AF0;"></span>
+            <span>Room Temp</span>
+          </span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========== STAR TOAST ========== -->
+  <div class="star-toast" id="starToast" role="status" aria-live="polite">
+    <span>⭐</span>
+    <span id="starToastText">Mission Complete!</span>
+  </div>
+
+  <!-- ========== DISCOVERY MISSIONS MODAL ========== -->
+  <div class="modal-backdrop" id="missionsModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-labelledby="missionsTitle">
+      <div class="modal-header">
+        <h2 id="missionsTitle">⭐ Discovery Missions</h2>
+        <button class="pazu-btn btn-cream icon-only" data-close-modal="missionsModal" aria-label="Close">✕</button>
+      </div>
+      <div class="mission-list" id="missionList"></div>
+    </div>
+  </div>
+
+  <!-- ========== HOW IT WORKS MODAL ========== -->
+  <div class="modal-backdrop" id="guideModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-labelledby="guideTitle">
+      <div class="modal-header">
+        <h2 id="guideTitle">🍎 How Newton’s Law of Cooling Works</h2>
+        <button class="pazu-btn btn-cream icon-only" data-close-modal="guideModal" aria-label="Close">✕</button>
+      </div>
+      <div class="guide-steps" id="guideSteps">
+        <div class="guide-card">
+          <h4>1. Big Temperature Gap = Fast Cooling!</h4>
+          <p>When boiling 95°C water meets a cool 20°C room, the gap (ΔT = 75°C) is huge, so heat escapes super quickly and the graph drops steeply.</p>
+        </div>
+        <div class="guide-card">
+          <h4>2. Small Gap = Slow Cooling (The Curved Tail!)</h4>
+          <p>As the water gets closer to room temperature, ΔT shrinks, so heat escapes slower and slower. That creates Newton’s famous exponential curve that flattens toward the dashed blue Room Temp line!</p>
+        </div>
+        <div class="guide-card">
+          <h4>3. Isolation Factor Controls “k”</h4>
+          <p>Better insulation traps heat inside the thermos (smaller <strong>k</strong>), stretching the curve out so your tea stays cozy for hours. Try pinning a run with <strong>📌 Compare</strong> and testing 10% vs 90% isolation!</p>
+        </div>
+        <div class="guide-card">
+          <h4>4. Freezing Enthalpy (The Flat 0°C Plateau!)</h4>
+          <p>Set Room Temp below 0°C (down to -20°C)! When water hits 0°C, its temperature pauses completely flat while releasing its <strong>enthalpy of fusion</strong> (334 kJ/kg) to form ice. Once 100% frozen, solid ice cools about 2× faster!</p>
+        </div>
+        <div class="guide-card">
+          <h4>5. Even Cold Water in a Hot Room Obeys It!</h4>
+          <p>Set Kettle Temp to 25°C and Room Temp to 40°C — the curve flips upward and warms toward room temperature using the exact same equation!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="js/i18n.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/graph.js"></script>
+  <script defer src="js/game.js"></script>
+</body>
+</html>
