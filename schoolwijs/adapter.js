@@ -5,8 +5,9 @@
  * Opened on its own (file://, any web server) it does nothing. Inside the Schoolwijs player, it:
  * - loads the Schoolwijs SDK and the self-hosted fonts (the sandbox blocks Google Fonts);
  * - reports finished missions as milestones, plus progress;
- * - restores the saved language once Schoolwijs storage is ready (or follows the pupil's locale).
- * It talks to the game only through its own UI: the mission list and the language.
+ * - restores the saved language once Schoolwijs storage is ready (or follows the pupil's locale);
+ * - follows the pupil's sound and reduced-motion preferences.
+ * It talks to the game only through its own UI: the mission list, the language and the sound buttons.
  */
 (function () {
   'use strict';
@@ -15,6 +16,10 @@
   var MISSIONS = ['first_brew', 'super_keeper', 'arctic_cool', 'compare_curves'];
   // Key the game itself uses for the chosen language (js/i18n.js).
   var LANG_KEY = 'newtonsTeaLabLang';
+  // The game's sound engine (js/audio.js).
+  var audio = function () {
+    return window.NewtonAudio;
+  };
 
   // The player opens apps with a #sw=… nonce; without it we are not inside Schoolwijs.
   if (!/[#&]sw=/.test(location.hash)) return;
@@ -41,6 +46,8 @@
 
   function start(sw) {
     restoreLanguage(sw);
+    applySound(sw.context.preferences);
+    sw.on('preferences', applySound);
     watchMissions(sw);
     sw.ready();
   }
@@ -56,6 +63,14 @@
     var lang = saved || String(sw.context.locale || '').slice(0, 2);
     var button = document.querySelector('#langToggle .lang-btn[data-lang="' + lang + '"]');
     if (button && !button.classList.contains('active')) button.click();
+  }
+
+  function applySound(preferences) {
+    var engine = audio();
+    var button = document.getElementById('soundBtn');
+    if (!preferences || typeof preferences.sound !== 'boolean' || !engine || !button) return;
+    // The game's own button keeps its icon in sync; click it when the state differs from the preference.
+    if (engine.muted === preferences.sound) button.click();
   }
 
   function finishedMissions() {
