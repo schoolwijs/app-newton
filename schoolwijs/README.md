@@ -6,6 +6,7 @@ Deze map maakt van Newton's Tea Lab een app op Schoolwijs. Alles wat Schoolwijs-
 | Bestand | Rol |
 |---|---|
 | `schoolwijs.json` | manifest: titel, leerjaren, vakken, de 4 missies als milestones, `uses: ["storage"]` |
+| `cover.jpg` | de afbeelding op de kaart in Schoolwijs |
 | `adapter.js` | verbindt het spel met Schoolwijs, enkel binnen de Schoolwijs-speler |
 | `schoolwijs.css` | de zelf gehoste fonts en "minder animatie" |
 | `fonts/` | Fredoka en Nunito (SIL OFL), omdat de sandbox Google Fonts blokkeert |

@@ -4,7 +4,7 @@
   "title": "Newton's Theelab",
   "summary": "Kook water, giet het in een thermos en ontdek hoe snel thee afkoelt.",
   "description": "Een speels keukenlab over de afkoelingswet van Newton. Leerlingen kiezen de temperatuur van de waterkoker, de kamertemperatuur en de isolatie van de thermos, en zien de temperatuurcurve live verschijnen. In een koude kamer bevriest het water en blijft de temperatuur even op 0 °C staan. Vier ontdekkingsmissies dagen hen uit om te experimenteren en curves te vergelijken.",
-  "cover": "assets/screenshot.png",
+  "cover": "schoolwijs/cover.jpg",
   "languages": ["nl", "en"],
   "grades": ["5", "6"],
   "subjects": ["wereldorientatie"],
