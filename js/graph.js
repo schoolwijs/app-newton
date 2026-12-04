@@ -537,7 +537,7 @@
           state.phase === 'ready_to_pour'
             ? tDict.graphEmptyReady
             : tDict.graphEmptyIdle;
-        ctx.fillText(msg, pad.left + plotW / 2, pad.top + plotH * 0.4);
+        ctx.fillText(msg, pad.left + plotW / 2, pad.top + plotH * 0.4, plotW - 12);
         ctx.restore();
       }
 
